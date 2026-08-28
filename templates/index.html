@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visionary AI — Image Caption Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <nav class="navbar">
+            <div class="brand">
+                <span class="brand-mark">V</span>
+                <span>Visionary AI</span>
+            </div>
+            <span class="badge">AI IMAGE CAPTIONING</span>
+        </nav>
+
+        <main>
+            <section class="hero">
+                <div class="eyebrow">SEE • UNDERSTAND • DESCRIBE</div>
+                <h1>Turn images into<br><span>meaningful words.</span></h1>
+                <p>
+                    Upload a photo and let an AI vision-language model
+                    create a natural-language description in seconds.
+                </p>
+            </section>
+
+            <section class="app-card">
+                <div class="upload-panel">
+                    <div id="dropZone" class="drop-zone">
+                        <input type="file" id="imageInput" accept="image/*" hidden>
+                        <div class="upload-icon">↑</div>
+                        <h2>Drop your image here</h2>
+                        <p>or choose an image from your computer</p>
+                        <button id="chooseButton" class="secondary-btn" type="button">
+                            Choose Image
+                        </button>
+                        <small>JPG, JPEG, PNG, WEBP</small>
+                    </div>
+
+                    <div id="previewWrap" class="preview-wrap hidden">
+                        <img id="imagePreview" alt="Selected image preview">
+                        <button id="removeButton" class="remove-btn" type="button">Remove</button>
+                    </div>
+                </div>
+
+                <div class="action-row">
+                    <button id="generateButton" class="primary-btn" type="button" disabled>
+                        <span>Generate Caption</span>
+                        <span>→</span>
+                    </button>
+                    <div id="loading" class="loading hidden">
+                        <span class="spinner"></span>
+                        Analyzing image...
+                    </div>
+                </div>
+
+                <div id="result" class="result hidden">
+                    <div class="result-label">GENERATED CAPTION</div>
+                    <div class="caption-row">
+                        <p id="caption"></p>
+                        <button id="copyButton" class="copy-btn" type="button">Copy</button>
+                    </div>
+                </div>
+
+                <div id="errorBox" class="error hidden"></div>
+            </section>
+
+            <section class="how-it-works">
+                <div>
+                    <span>01</span>
+                    <h3>Upload</h3>
+                    <p>Select a photo from your device.</p>
+                </div>
+                <div>
+                    <span>02</span>
+                    <h3>Analyze</h3>
+                    <p>BLIP interprets visual information.</p>
+                </div>
+                <div>
+                    <span>03</span>
+                    <h3>Describe</h3>
+                    <p>AI generates a natural-language caption.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <span>Visionary AI</span>
+            <span>Built with Flask + PyTorch + BLIP</span>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
