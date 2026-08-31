@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Visionary AI - Image Caption Generator</title>
+
+    <meta
+        name="description"
+        content="AI-powered image caption generator using computer vision and Transformers.js."
+    >
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f0ff, #eef7ff);
+            color: #222;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 950px;
+            margin: auto;
+            padding: 30px 0 50px;
+        }
+
+        /* Header */
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            color: white;
+            font-size: 34px;
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.25);
+        }
+
+        h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+            color: #312e81;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* Main card */
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 15px 45px rgba(50, 40, 90, 0.12);
+            border: 1px solid rgba(124, 58, 237, 0.08);
+        }
+
+        /* Upload area */
+
+        .upload-area {
+            border: 2px dashed #a78bfa;
+            border-radius: 18px;
+            padding: 35px 20px;
+            text-align: center;
+            background: #faf8ff;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .upload-area:hover {
+            background: #f4efff;
+            border-color: #7c3aed;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .upload-area h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: #3730a3;
+        }
+
+        .upload-area p {
+            color: #777;
+            margin-bottom: 18px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .upload-button {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: #7c3aed;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .upload-button:hover {
+            background: #6d28d9;
+        }
+
+        /* Preview */
+
+        .preview-section {
+            display: none;
+            margin-top: 25px;
+        }
+
+        .preview-section h3 {
+            margin-bottom: 12px;
+            color: #3730a3;
+        }
+
+        #preview {
+            width: 100%;
+            max-height: 450px;
+            object-fit: contain;
+            border-radius: 16px;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+        }
+
+        /* Generate button */
+
+        .generate-button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            border: none;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .generate-button:hover {
+            transform: translateY(-1px);
+        }
+
+        .generate-button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Status */
+
+        #status {
+            text-align: center;
+            margin-top: 20px;
+            color: #555;
+            line-height: 1.5;
+            min-height: 24px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid #ddd;
+            border-top-color: #7c3aed;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Result */
+
+        .result {
+            display: none;
+            margin-top: 25px;
+            padding: 22px;
+            border-radius: 17px;
+            background: #f5f3ff;
+            border: 1px solid #ddd6fe;
+        }
+
+        .result h3 {
+            color: #3730a3;
+            margin-bottom: 12px;
+        }
+
+        #caption {
+            font-size: 19px;
+            line-height: 1.6;
+            color: #222;
+            margin-bottom: 15px;
+        }
+
+        .copy-button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #4f46e5;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .copy-button:hover {
+            background: #4338ca;
+        }
+
+        .reset-button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #e5e7eb;
+            color: #333;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+
+        /* Information */
+
+        .info {
+            margin-top: 25px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .info-box {
+            padding: 18px;
+            border-radius: 15px;
+            background: #fafafa;
+            text-align: center;
+        }
+
+        .info-box .icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .info-box h4 {
+            margin-bottom: 5px;
+            color: #3730a3;
+        }
+
+        .info-box p {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #777;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Mobile */
+
+        @media (max-width: 700px) {
+
+            .container {
+                width: 94%;
+                padding-top: 20px;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+
+            .subtitle {
+                font-size: 14px;
+            }
+
+            .card {
+                padding: 20px;
+                border-radius: 18px;
+            }
+
+            .upload-area {
+                padding: 28px 15px;
+            }
+
+            .info {
+                grid-template-columns: 1fr;
+            }
+
+            .reset-button {
+                margin-left: 0;
+                margin-top: 8px;
+            }
+
+            .copy-button,
+            .reset-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+
+        <div class="logo">
+            🤖
+        </div>
+
+        <h1>Visionary AI</h1>
+
+        <p class="subtitle">
+            AI-Powered Image Caption Generator
+            <br>
+            Upload an image and let artificial intelligence describe it.
+        </p>
+
+    </header>
+
+
+    <main class="card">
+
+        <!-- Upload -->
+
+        <label class="upload-area" for="imageInput">
+
+            <div class="upload-icon">
+                🖼️
+            </div>
+
+            <h2>Upload an Image</h2>
+
+            <p>
+                Choose an image from your phone, tablet or computer.
+            </p>
+
+            <span class="upload-button">
+                Choose Image
+            </span>
+
+        </label>
+
+        <input
+            type="file"
+            id="imageInput"
+            accept="image/*"
+        >
+
+
+        <!-- Preview -->
+
+        <section
+            class="preview-section"
+            id="previewSection"
+        >
+
+            <h3>Image Preview</h3>
+
+            <img
+                id="preview"
+                alt="Selected image preview"
+            >
+
+            <button
+                class="generate-button"
+                id="generateButton"
+                disabled
+            >
+                ✨ Generate Caption
+            </button>
+
+        </section>
+
+
+        <!-- Status -->
+
+        <div id="status"></div>
+
+
+        <!-- Result -->
+
+        <section
+            class="result"
+            id="result"
+        >
+
+            <h3>✨ Generated Caption</h3>
+
+            <p id="caption"></p>
+
+            <button
+                class="copy-button"
+                id="copyButton"
+            >
+                📋 Copy Caption
+            </button>
+
+            <button
+                class="reset-button"
+                id="resetButton"
+            >
+                🔄 Try Another Image
+            </button>
+
+        </section>
+
+
+        <!-- Information -->
+
+        <section class="info">
+
+            <div class="info-box">
+
+                <div class="icon">🤖</div>
+
+                <h4>AI Powered</h4>
+
+                <p>
+                    Uses a pretrained image-captioning
+                    transformer model.
+                </p>
+
+            </div>
+
+
+            <div class="info-box">
+
+                <div class="icon">📱</div>
+
+                <h4>Mobile Friendly</h4>
+
+                <p>
+                    Designed to work on phones,
+                    tablets and computers.
+                </p>
+
+            </div>
+
+
+            <div class="info-box">
+
+                <div class="icon">🌐</div>
+
+                <h4>Web Based</h4>
+
+                <p>
+                    Runs directly in the browser
+                    without a Python server.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        <p>
+            Visionary AI — Image Caption Generator
+        </p>
+
+        <p>
+            Built using HTML, CSS, JavaScript and Transformers.js
+        </p>
+
+    </footer>
+
+</div>
+
+
+<!-- AI MODEL -->
+
+<script type="module">
+
+    import { pipeline }
+        from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.0.1";
+
+
+    /*
+        Image Captioning Model
+
+        This model is converted to ONNX and
+        is compatible with Transformers.js.
+    */
+
+    const MODEL =
+        "Xenova/vit-gpt2-image-captioning";
+
+
+    let captioner = null;
+
+    let selectedImage = null;
+
+
+    const imageInput =
+        document.getElementById("imageInput");
+
+    const preview =
+        document.getElementById("preview");
+
+    const previewSection =
+        document.getElementById("previewSection");
+
+    const generateButton =
+        document.getElementById("generateButton");
+
+    const status =
+        document.getElementById("status");
+
+    const result =
+        document.getElementById("result");
+
+    const caption =
+        document.getElementById("caption");
+
+    const copyButton =
+        document.getElementById("copyButton");
+
+    const resetButton =
+        document.getElementById("resetButton");
+
+
+    /*
+        Select Image
+    */
+
+    imageInput.addEventListener(
+        "change",
+        function () {
+
+            const file =
+                this.files[0];
+
+            if (!file) {
+                return;
+            }
+
+
+            selectedImage = file;
+
+
+            const imageURL =
+                URL.createObjectURL(file);
+
+
+            preview.src =
+                imageURL;
+
+
+            previewSection.style.display =
+                "block";
+
+
+            result.style.display =
+                "none";
+
+
+            generateButton.disabled =
+                false;
+
+
+            status.textContent =
+                "Image selected. Click Generate Caption.";
+
+        }
+    );
+
+
+    /*
+        Load AI Model
+    */
+
+    async function loadModel() {
+
+        if (captioner) {
+            return captioner;
+        }
+
+
+        status.innerHTML =
+            '<span class="loading"></span>' +
+            'Loading AI model... This may take a moment the first time.';
+
+
+        try {
+
+            captioner = await pipeline(
+                "image-to-text",
+                MODEL
+            );
+
+
+            status.textContent =
+                "AI model loaded successfully.";
+
+            return captioner;
+
+        } catch (error) {
+
+            console.error(error);
+
+            status.textContent =
+                "Could not load the AI model. Please refresh the page and try again.";
+
+            throw error;
+
+        }
+
+    }
+
+
+    /*
+        Generate Caption
+    */
+
+    generateButton.addEventListener(
+        "click",
+        async function () {
+
+            if (!selectedImage) {
+
+                status.textContent =
+                    "Please select an image first.";
+
+                return;
+            }
+
+
+            generateButton.disabled =
+                true;
+
+
+            result.style.display =
+                "none";
+
+
+            status.innerHTML =
+                '<span class="loading"></span>' +
+                'Analyzing your image...';
+
+
+            try {
+
+                const model =
+                    await loadModel();
+
+
+                status.innerHTML =
+                    '<span class="loading"></span>' +
+                    'Generating caption...';
+
+
+                const output =
+                    await model(preview);
+
+
+                console.log(
+                    "Model output:",
+                    output
+                );
+
+
+                let generatedCaption =
+                    "";
+
+
+                if (
+                    Array.isArray(output) &&
+                    output.length > 0
+                ) {
+
+                    generatedCaption =
+                        output[0].generated_text ||
+                        output[0].text ||
+                        "";
+
+                }
+
+
+                if (!generatedCaption) {
+
+                    throw new Error(
+                        "No caption was generated."
+                    );
+
+                }
+
+
+                caption.textContent =
+                    generatedCaption;
+
+
+                result.style.display =
+                    "block";
+
+
+                status.textContent =
+                    "Caption generated successfully!";
+
+
+                result.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                status.textContent =
+                    "Something went wrong while generating the caption. Please try another image.";
+
+            } finally {
+
+                generateButton.disabled =
+                    false;
+
+            }
+
+        }
+    );
+
+
+    /*
+        Copy Caption
+    */
+
+    copyButton.addEventListener(
+        "click",
+        async function () {
+
+            const text =
+                caption.textContent;
+
+
+            try {
+
+                await navigator.clipboard.writeText(
+                    text
+                );
+
+
+                copyButton.textContent =
+                    "✅ Copied!";
+
+
+                setTimeout(
+                    function () {
+
+                        copyButton.textContent =
+                            "📋 Copy Caption";
+
+                    },
+                    1500
+                );
+
+
+            } catch (error) {
+
+                alert(
+                    "Unable to copy the caption."
+                );
+
+            }
+
+        }
+    );
+
+
+    /*
+        Reset
+    */
+
+    resetButton.addEventListener(
+        "click",
+        function () {
+
+            imageInput.value =
+                "";
+
+
+            selectedImage =
+                null;
+
+
+            preview.src =
+                "";
+
+
+            previewSection.style.display =
+                "none";
+
+
+            result.style.display =
+                "none";
+
+
+            caption.textContent =
+                "";
+
+
+            status.textContent =
+                "Choose another image to generate a new caption.";
+
+        }
+    );
+
+</script>
+
+</body>
+</html>                                                             
